@@ -19,7 +19,7 @@ This is ESPHome's built-in [Sendspin component](https://esphome.io/components/se
 
 | Option | What it does |
 | :--- | :--- |
-| `id` | The hub's ID. The `Pairing Token` entity refers to `sendspin_hub`. |
+| `id` | The hub's ID. The `Pairing Token` and `Sendspin Client ID` entities refer to `sendspin_hub`. |
 | `task_stack_in_psram` | Puts the hub's task stack in PSRAM. |
 | `source.microphone` | The microphone to stream: the `a1s_adc` I²S microphone, left and right (`channels: [0, 1]`). |
 | `source.task_stack_in_psram` | Puts the source task's stack in PSRAM. |
