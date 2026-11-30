@@ -41,7 +41,8 @@ jobs:
           key: esphome-${{ runner.os }}-${{ hashFiles('.github/ci/requirements.txt') }}
 
       - name: Write placeholder secrets
-        run: printf 'wifi_ssid: "ci-placeholder"\nwifi_password: "ci-placeholder"\n' > secrets.yaml
+        run: |
+          printf 'wifi_ssid: "ci-placeholder"\nwifi_password: "ci-placeholder"\n' > secrets.yaml
 
       - name: Validate the configuration
         run: esphome config a1s-sendspin-source.yaml
