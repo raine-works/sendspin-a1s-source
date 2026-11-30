@@ -1,81 +1,51 @@
 # Configuration
 
-The example `a1s-sendspin-source.yaml` is a complete configuration. This page lists what the `sendspin` component accepts and what the rest of the file does.
+The example `a1s-sendspin-source.yaml` is a complete configuration built only from ESPHome's own components: there is no external component to install. This page explains each part and what you can tune.
 
-## The `sendspin` component
+## Streaming: the `sendspin` component
 
 ```yaml
 sendspin:
   id: sendspin_hub
   task_stack_in_psram: true
   source:
-    id: sendspin_source
     task_stack_in_psram: true
     microphone:
       microphone: a1s_adc
       channels: [0, 1]
-    chunk_duration: 40ms
-    capture_buffer: 2000ms
-    codec: pcm
-    line_sense: true
-    signal_threshold: -42dB
-    silence_timeout: 20s
-    debounce_duration: 200ms
 ```
 
-The component only builds on ESP32. The `network` component is required, and `mdns` is loaded for you.
+This is ESPHome's built-in [Sendspin component](https://esphome.io/components/sendspin/) with its source role. It runs only on ESP32 with ESP-IDF.
 
-### Hub options
+| Option | What it does |
+| :--- | :--- |
+| `id` | The hub's ID. The `Pairing Token` entity refers to `sendspin_hub`. |
+| `task_stack_in_psram` | Puts the hub's task stack in PSRAM. |
+| `source.microphone` | The microphone to stream: the `a1s_adc` I²S microphone, left and right (`channels: [0, 1]`). |
+| `source.task_stack_in_psram` | Puts the source task's stack in PSRAM. |
 
-| Option | Default | What it does |
-| :--- | :--- | :--- |
-| `id` | generated | The hub's ID. The example uses `sendspin_hub`. |
-| `task_stack_in_psram` | not set | Puts the HTTP and WebSocket task stack in PSRAM. The example sets `true`. |
-| `source` | none | The audio source role. Without it the source role is disabled in the build. |
+The stream takes the microphone's format as it is, because the source can't resample: 24 kHz, 16-bit stereo PCM, 768 kbps. To change the rate, change `sample_rate` on the microphone.
 
-### Source options
+ESPHome's component also has pairing options (`static_pairing_code`, `unpaired_access`), automations (`on_pairing_succeeded`, `source.on_streaming_started`, …) and its own entities. See its documentation; the example doesn't use them.
 
-| Option | Default | What it does |
-| :--- | :--- | :--- |
-| `id` | generated | The source's ID. The example uses `sendspin_source`, which the template entities refer to. |
-| `microphone` | required | A microphone source: `microphone:` (the ID of the `i2s_audio` microphone) and `channels:`. The microphone must be 1 or 2 channels at 16 to 32 bits per sample. The example uses `channels: [0, 1]` (left, right). |
-| `codec` | not set here | `pcm` or `opus`. When omitted, the sendspin-cpp default applies. The example uses `pcm`. |
-| `chunk_duration` | not set here | How much audio goes in each chunk. The example uses `40ms`. |
-| `capture_buffer` | not set here | The capture ring buffer length, which absorbs Wi-Fi jitter. The example uses `2000ms`. |
-| `opus_bitrate` | not set here | Opus only, in bits per second. The commented example is `128000`. |
-| `opus_complexity` | not set here | Opus only, 0 to 255. The commented example is `0`. |
-| `line_sense` | `false` | Turns on signal sensing. See [Line sensing](#line-sensing). |
-| `signal_threshold` | `-42dB` | The level that counts as signal. See [Thresholds](#thresholds). |
-| `silence_timeout` | `20s` | How long the level must stay below the threshold before the signal is reported absent. |
-| `debounce_duration` | `200ms` | How long the level must stay at or above the threshold before the signal is reported present. |
-| `task_stack_in_psram` | not set | Puts the audio capture task stack in PSRAM. The example sets `true`. |
+## Line sensing
 
-“Not set here” means the component passes no value, so sendspin-cpp chooses. Durations are ESPHome time periods in milliseconds or longer units.
+Music Assistant can start playback by itself when the source reports that a signal is present, for example when a stylus touches a record (see [Using it with Music Assistant](music-assistant.md#autostart-and-autostop)). Three entries in the example do this:
 
-### Codecs
+1. A `sound_level` sensor on the same microphone measures the peak level every 100 ms. `passive: false` keeps the microphone running between streams, so the level is known before anything plays. Silence measures `-inf` dB, which the filter clamps to -96.
+2. The `Audio Signal` template binary sensor is on while the peak is at or above the threshold. Its filters debounce it.
+3. Its `on_state` runs `sendspin.source.set_signal`, which reports present or absent to the server.
 
-`pcm` sends uncompressed audio. At the example's 24 kHz, 16-bit stereo it is 768 kbps.
+| Setting | Where | Default in the example | What it does |
+| :--- | :--- | :--- | :--- |
+| Threshold | `Audio Signal` → `lambda` | `-42.0f` dBFS | The peak level that counts as a signal. |
+| Debounce | `Audio Signal` → `delayed_on` | `200ms` | How long the level must stay at or above the threshold before the signal is reported present. |
+| Silence timeout | `Audio Signal` → `delayed_off` | `20s` | How long the level must stay below the threshold before the signal is reported absent. |
+| Measurement window | `sound_level` → `measurement_duration` | `100ms` | How often the peak is measured. |
 
-`opus` compresses the audio. The example leaves it off, with this comment: Opus encoding was taking 35 to 58 ms per 40 ms chunk on the hardware, which overflows the capture ring and drops about five chunks a second. If you switch to Opus, watch the `drops` counter in the log. See [Troubleshooting](troubleshooting.md#drops-or-stutter).
+Watch the `Audio Peak Level` entity while your source plays and while it's silent, then set the threshold between the two. The source reports absent from boot until it first sees a signal.
 
-### Line sensing
-
-With `line_sense: false` the microphone starts when the server starts a stream and stops when the server stops it.
-
-With `line_sense: true` the microphone runs all the time. The firmware tracks the peak level, checks it every 100 ms and tells the server when a signal appears or disappears. Music Assistant can use that to start and stop playback. See [Using it with Music Assistant](music-assistant.md#autostart-and-autostop).
-
-### Thresholds
-
-`signal_threshold` accepts:
-
-| Form | Example | Meaning |
-| :--- | :--- | :--- |
-| Decibels | `-42dB` or `-42dBFS` | Relative to full scale (32767) |
-| Percentage | `1%` | Share of full scale |
-| Amplitude | `300` | Raw sample amplitude |
-| Negative number | `-42` | Decibels |
-
-The value is converted to an amplitude and limited to 1 to 32767. The default `-42dB` is an amplitude of 260. A bare decimal at or below `1.0` is a fraction of full scale. Anything else is rejected with “Invalid signal threshold”.
+To stream only when Music Assistant asks and never report a signal, remove the `sound_level` sensor, the `copy` sensor and the `Audio Signal` binary sensor. The microphone then runs only while a stream is open.
 
 ## The rest of the example
 
@@ -84,23 +54,10 @@ The value is converted to an amplitude and limited to 1 to 32767. The default `-
 | `esphome` | Name, friendly name, `min_version: 2026.11.0`, and the boot step that selects `LINE2` and writes the codec registers. See [ES8388 registers](reference/registers.md). |
 | `esp32` | `esp-wrover-kit`, ESP-IDF, minimum chip revision 3.1, 240 MHz and `-O2` compiler optimisation. |
 | `psram` | `speed: 80MHz`. |
-| `logger`, `api`, `ota`, `captive_portal` | Defaults. `api` has no encryption key; see [Encryption](encryption.md). |
+| `logger`, `api`, `ota`, `captive_portal` | Defaults. See [Encryption](encryption.md) about the API. |
 | `wifi` | Credentials from secrets, `power_save_mode: none`, `fast_connect: true` and a fallback `ap`. |
-| `external_components` | The component source. See [Installation](installation.md). |
 | `i2c` | `GPIO33` and `GPIO32`, with a scan at boot. |
 | `audio_dac` and `select` | The ES8388 driver and the `ADC Input` select. |
 | `i2s_audio` | The I²S bus: LRCLK `GPIO25`, BCLK `GPIO27`, MCLK `GPIO0`. |
 | `microphone` | The external ADC on `GPIO35`: not PDM, 24000 Hz, 16 bit, stereo. |
-| `binary_sensor`, `sensor`, `text_sensor` | The `Audio Signal`, `Audio Peak Level` and `Pairing Token` entities. See [Entities and logs](reference/entities.md). |
-
-## Build settings the component applies
-
-When a `source` is configured, the component sets these ESP-IDF options for you. Don't repeat them in your YAML.
-
-- `CONFIG_SENDSPIN_ENABLE_SOURCE` on; the player, controller, metadata, artwork, colour and visualizer roles are off.
-- `CONFIG_HTTPD_QUEUE_WORK_BLOCKING` on, so the HTTP control queue blocks instead of dropping during Wi-Fi jitter.
-- `CONFIG_LWIP_UDP_RECVMBOX_SIZE` of 32.
-- Opus: non-thread-safe pseudostack of 60000 bytes, with the pseudostack and codec state preferring internal RAM, no `alloca`, Xtensa optimisations on.
-- `CONFIG_COMPILER_OPTIMIZATION_PERF` on.
-
-It also asks for high-performance networking, reserves sockets for the Sendspin WebSocket server and client, and enables Wi-Fi runtime power-save and roaming control.
+| `binary_sensor`, `sensor`, `text_sensor` | Line sensing and the `Audio Signal`, `Audio Peak Level` and `Pairing Token` entities. See [Entities and logs](reference/entities.md). |

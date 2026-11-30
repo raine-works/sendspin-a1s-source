@@ -28,38 +28,33 @@ not here. Where this file is more specific, it wins.
    - The Ai-Thinker ESP32-A1S Audio Kit shares its I²S bus pins (`GPIO0`, `GPIO27`, `GPIO25`). ESPHome's `i2s_audio` component **does not support full duplex**.
    - **Never configure speaker/DAC media player entities on this bus.** Any concurrent output will hold the I²S DMA lock, starve the microphone input, and cause immediate buffer overruns. This firmware is strictly an audio capture source.
 
-4. **REAL-TIME THREAD SAFETY & TASK BOUNDARIES**
-   - The microphone data callback (`add_data_callback`) runs inside the **real-time microphone FreeRTOS task**.
-   - **Never** perform blocking I/O, heavy memory allocations, or unfiltered logging inside `add_data_callback`. Only push audio frames to `source_role_->write_audio(...)` and update lock-free/atomic counters (`std::atomic`).
-   - Periodic tasks, state changes, and logging belong in `loop()` or event callbacks (`on_streaming_started`, `on_streaming_stopped`) executing on ESPHome's main loop thread.
+4. **BUILD ON ESPHOME'S OWN COMPONENTS (NO CUSTOM C++)**
+   - The configuration uses ESPHome's built-in `sendspin` source role. Don't bring back an external component, or a lambda that hooks the microphone's data callback: that callback runs in the real-time microphone task, where blocking I/O, allocation and logging cause drops.
+   - Lambdas belong on the main loop only (sensor lambdas, `on_boot`, actions). Line sensing stays built from `sound_level`, a template binary sensor and `sendspin.source.set_signal`. See [How it works](docs/how-it-works.md).
 
 5. **MEMORY DISCIPLINE (PSRAM PREFERRED)**
-   - ESP32 internal SRAM is severely constrained (~100–150 KB free heap).
-   - All sizable buffers (capture ring buffer, task stacks) **must** reside in external PSRAM:
-     - `task_stack_in_psram: true` on both hub and source.
-     - `MemoryLocation::PREFER_EXTERNAL` in role configs.
-   - **One deliberate exception:** the `micro-opus` pseudostack and encoder state prefer internal SRAM (`CONFIG_OPUS_*_PREFER_INTERNAL` in `__init__.py`), because encoding from PSRAM is about 2× slower and can't keep up in real time. Don't move them to PSRAM, or add another internal-RAM exception, without measuring encode time on the device. See [How it works](docs/how-it-works.md#memory).
+   - ESP32 internal SRAM is severely constrained (~100–150 KB free heap). Keep `task_stack_in_psram: true` on both the hub and the source, and don't add components that hold large buffers in internal RAM.
 
 6. **LOG HYGIENE & ANTI-SPAM**
    - Do not emit high-frequency or unthrottled logs during active audio capture.
-   - Streaming telemetry must be throttled (default is every 5 seconds).
+   - Entities fed by the 100 ms level measurement must be throttled before they reach Home Assistant (`Audio Peak Level` publishes once a second).
    - State sensors (such as `Pairing Token`) must deduplicate their outputs (returning `{}` when unchanged) to avoid flooding the log with recurring poll updates.
 
 7. **ESPHOME VERSION: A MINIMUM, NOT AN EXACT PIN**
-   - This repository is an external component that users compile with their own ESPHome, so it can't fix the exact version they build with. The ESPHome floor is this repository's form of the base rules' ESPHome pin: `min_version: 2026.11.0` in `a1s-sendspin-source.yaml`, stated the same in [Installation](docs/installation.md), [Configuration](docs/configuration.md) and the README badge.
+   - This repository is a configuration that users compile with their own ESPHome, so it can't fix the exact version they build with. The ESPHome floor is this repository's form of the base rules' ESPHome pin: `min_version: 2026.11.0` in `a1s-sendspin-source.yaml`, stated the same in [Installation](docs/installation.md), [Configuration](docs/configuration.md) and the README badge.
    - Raise the floor on purpose, in a change of its own, and update all four places together. This exception covers ESPHome only: every other dependency stays pinned exactly, as the base rules require.
 
 ---
 
 ## 📐 Architecture & Local Iteration
 
-How the hub, the source and the code generation fit together is in [How it works](docs/how-it-works.md). The repository layout, and how to build the component from a local clone, are in [Development](docs/development.md).
+Which ESPHome component does what is in [How it works](docs/how-it-works.md). The repository layout, and how to validate and build a change, are in [Development](docs/development.md): run `esphome config` and `esphome compile` before opening a pull request, and say what was checked on hardware.
 
 ## 🏷️ Versioning
 
 Commit messages **must** follow [Conventional Commits](https://www.conventionalcommits.org/). They are not just style: `.github/workflows/release.yml` reads them on every push to `master` to decide the next `vX.Y.Z` tag and GitHub release. A wrong type ships a wrong version.
 
-**Format:** `<type>(<optional scope>): <imperative summary>`, e.g. `fix(source): re-anchor only on sustained sample loss`. Scopes in use: `source`, `hub`, `codegen`, `config`, `deps`, `opus`, `audio`, `stream`, `api`.
+**Format:** `<type>(<optional scope>): <imperative summary>`, e.g. `fix(line-sense): debounce the signal for 200 ms`. Scopes in use: `config`, `audio`, `line-sense`, `pairing`, `deps`.
 
 | Type | Use for | Release |
 |---|---|---|
