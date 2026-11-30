@@ -6,17 +6,20 @@
 | :--- | :--- |
 | `a1s-sendspin-source.yaml` | The ESPHome configuration: the product of this repository |
 | `docs/` | These guides |
+| `.github/workflows/ci.yml`, `.github/ci/` | Validates and compiles the configuration with a locked ESPHome |
 | `.github/workflows/release.yml` | Tags and releases `master` |
 | `AGENTS.md` | Rules for anyone changing the repository, people and AI agents alike |
 
 ## Checking a change
 
-There are no tests. Before opening a pull request, validate and build the configuration with ESPHome at the `min_version` floor or newer, using a `secrets.yaml` with placeholder Wi-Fi credentials:
+There are no tests. The CI workflow (`.github/workflows/ci.yml`) validates and compiles the configuration on every pull request and push to `master`, with the ESPHome version locked in `.github/ci/requirements.txt` and placeholder Wi-Fi credentials. To run the same checks locally, use a `secrets.yaml` with placeholder credentials:
 
 ```bash
 esphome config a1s-sendspin-source.yaml
 esphome compile a1s-sendspin-source.yaml
 ```
+
+Move CI to a newer ESPHome in a change of its own: edit `.github/ci/requirements.in` and regenerate the lock with the `uv pip compile` command in the workflow's header.
 
 Anything that changes audio, line sensing or pairing also needs checking on a board: flash it, pair it with Music Assistant, play a stream and watch the log. Say in the pull request what you checked on hardware and what you didn't.
 
