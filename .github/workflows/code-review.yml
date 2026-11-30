@@ -24,8 +24,8 @@ jobs:
     with:
       focus: |
         - The AGENTS.md rules first: no change to the ES8388 codec register overrides (esphome.on_boot) unless diagnosing them; strict half-duplex (no speaker or DAC entities on the shared I2S bus).
-        - Real-time: nothing blocking, allocating or unthrottled-logging inside add_data_callback; only write_audio and atomic counters there.
-        - Memory: sizable buffers, task stacks and the Opus state in PSRAM, never internal SRAM.
-        - Log hygiene: throttled streaming telemetry, deduplicated state sensors.
-        - Security: Noise_KKpsk2 encryption, NVS key storage and pairing-token handling never log or expose keys or tokens; trust states are handled correctly.
-        - Pinned external components and dependencies; README kept in sync with config changes; Conventional Commit types match the effect on firmware (they drive releases).
+        - ESPHome components only: no external component, and no lambda that hooks the microphone's data callback; lambdas belong on the main loop only (sensor lambdas, on_boot, actions). Line sensing stays built from sound_level, a template binary sensor and sendspin.source.set_signal.
+        - Memory: task_stack_in_psram: true kept on both the hub and the source.
+        - Log hygiene: Audio Peak Level throttled to once a second; Pairing Token, Sendspin Client ID and other state sensors deduplicated (return {} when unchanged).
+        - Security: pairing tokens and keys never logged or exposed.
+        - ESPHome min_version floor stated the same in a1s-sendspin-source.yaml, docs/installation.md, docs/configuration.md and the README badge; every other dependency pinned exactly (including the CI lock in .github/ci/); Conventional Commit types match the effect on firmware (they drive releases).
