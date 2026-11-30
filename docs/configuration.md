@@ -60,4 +60,4 @@ To stream only when Music Assistant asks and never report a signal, remove the `
 | `audio_dac` and `select` | The ES8388 driver and the `ADC Input` select. |
 | `i2s_audio` | The I²S bus: LRCLK `GPIO25`, BCLK `GPIO27`, MCLK `GPIO0`. |
 | `microphone` | The external ADC on `GPIO35`: not PDM, 24000 Hz, 16 bit, stereo. |
-| `binary_sensor`, `sensor`, `text_sensor` | Line sensing and the `Audio Signal`, `Audio Peak Level` and `Pairing Token` entities. See [Entities and logs](reference/entities.md). |
+| `binary_sensor`, `sensor`, `text_sensor` | Line sensing and the `Audio Signal`, `Audio Peak Level`, `Pairing Token` and `Sendspin Client ID` entities. See [Entities and logs](reference/entities.md). |

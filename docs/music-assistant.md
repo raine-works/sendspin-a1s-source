@@ -11,6 +11,10 @@ The firmware is a Sendspin source. Music Assistant (or another Sendspin server) 
 
 The pairing is stored on the device and survives reboots. If you're updating from v2, pair again: v3 keeps its identity somewhere else, so the device starts with a new one. See [Installation](installation.md#updating-from-v2).
 
+## Play it from a dashboard
+
+Music Assistant plays the source as `sendspin_source://audio_source/<client ID>`. The `Sendspin Client ID` entity shows the ID. It changes whenever the device gets a new identity (updating from v2, a flash erase), so point a dashboard at the entity rather than copying the ID. In Raineworks Dashboards, open the integration's **Configure → Live input** and pick the `Sendspin Client ID` sensor.
+
 ## Stream
 
 The server decides when audio flows: it opens a stream, the source starts the microphone and sends audio until the server closes it. The stream is 24 kHz, 16-bit stereo PCM.
