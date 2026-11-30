@@ -33,7 +33,7 @@ not here. Where this file is more specific, it wins.
    - Lambdas belong on the main loop only (sensor lambdas, `on_boot`, actions). Line sensing stays built from `sound_level`, a template binary sensor and `sendspin.source.set_signal`. See [How it works](docs/how-it-works.md).
 
 5. **MEMORY DISCIPLINE (PSRAM PREFERRED)**
-   - ESP32 internal SRAM is severely constrained (~100–150 KB free heap). Keep `task_stack_in_psram: true` on both the hub and the source, and don't add components that hold large buffers in internal RAM.
+   - ESP32 internal SRAM is severely constrained (~100–150 KB free heap). Keep `task_stack_in_psram: true` on both the hub and the source.
 
 6. **LOG HYGIENE & ANTI-SPAM**
    - Do not emit high-frequency or unthrottled logs during active audio capture.
