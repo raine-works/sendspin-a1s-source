@@ -1,7 +1,8 @@
-# ESP32-A1S Audio Kit (ES8388 variant) Sendspin Audio Source: streams line-in audio to Sendspin servers.
+# ESP32-A1S Audio Kit (ES8388 variant) Sendspin Audio Source: streams line-in audio to Sendspin servers such as
+# Music Assistant, encrypted with Noise_KKpsk2. https://github.com/raine-works/sendspin-a1s-source
 #
-# Encrypted with Noise_KKpsk2 transport encryption via https://github.com/raine-works/sendspin-a1s-source.
-
+# Built only from ESPHome's own components: the `sendspin` source role streams the ADC, and `sound_level` plus a
+# template binary sensor report line-in signal to the server for turntable autostart.
 #
 # Pinout is the one shared by every A1S config linked from
 # https://community.home-assistant.io/t/esp32-a1s-audio-kit-media-player/522245 (arhills, el-bakkali, Test-subj):
@@ -13,7 +14,7 @@
 esphome:
   name: a1s-sendspin-source
   friendly_name: A1S Sendspin Source
-  min_version: 2026.8.0
+  min_version: 2026.11.0
   on_boot:
     priority: -100
     then:
@@ -62,12 +63,6 @@ wifi:
 
 captive_portal:
 
-external_components:
-  # Pinned to a release; move the tag to update. To iterate on the component without pushing, use
-  # `source: {type: local, path: components}` from a clone
-  - source: github://raine-works/sendspin-a1s-source@v2.0.1
-    components: [sendspin]
-
 i2c:
   sda: GPIO33
   scl: GPIO32
@@ -97,6 +92,7 @@ microphone:
     adc_type: external
     i2s_din_pin: GPIO35
     pdm: false
+    # 24 kHz stereo 16-bit PCM is 768 kbps. The source streams at the microphone's own rate (it can't resample).
     sample_rate: 24000
     bits_per_sample: 16bit
     channel: stereo
@@ -105,60 +101,70 @@ sendspin:
   id: sendspin_hub
   task_stack_in_psram: true
   source:
-    id: sendspin_source
     task_stack_in_psram: true
     microphone:
       microphone: a1s_adc
       channels: [0, 1]
-    # 40ms chunks cut packet rate in half (25/sec instead of 50/sec), preventing queue congestion
-    chunk_duration: 40ms
-    # 2000ms (2 seconds) ring buffer in PSRAM protects against transient Wi-Fi jitter
-    capture_buffer: 2000ms
-    # PCM while diagnosing: Opus encode was taking 35-58 ms per 40 ms chunk, overflowing the capture ring
-    # (~5 drops/s). 24 kHz stereo 16-bit PCM is 768 kbps.
-    codec: pcm
-    # codec: opus
-    # opus_bitrate: 128000
-    # opus_complexity: 0
-    # Automatic turntable needle-drop & audio signal sensing (Sendspin line_sense)
-    line_sense: true
-    signal_threshold: -42dB
-    silence_timeout: 20s
-    debounce_duration: 200ms
 
 binary_sensor:
   - platform: template
-    name: "Audio Signal"
-    id: sendspin_audio_signal
-    icon: "mdi:waveform"
+    name: Audio Signal
+    id: audio_signal
+    icon: mdi:waveform
     device_class: sound
-    lambda: |-
-      return id(sendspin_source)->is_signal_present();
+    # Signal threshold in dBFS: raise it if noise trips autostart, lower it if quiet sources never do
+    lambda: return id(line_peak).state >= -42.0f;
+    filters:
+      # Debounce: sustained signal before reporting present, sustained silence before reporting absent
+      - delayed_on: 200ms
+      - delayed_off: 20s
+    on_state:
+      - sendspin.source.set_signal:
+          present: !lambda return x;
 
 sensor:
-  - platform: template
-    name: "Audio Peak Level"
-    id: sendspin_audio_peak
-    icon: "mdi:volume-high"
-    unit_of_measurement: "dBFS"
+  # Line sensing. sound_level keeps the ADC running between streams (passive: false) and measures the peak level every
+  # 100 ms; the Audio Signal binary sensor debounces it and reports signal present or absent to the server, which is
+  # what Music Assistant's autostart and autostop act on.
+  - platform: sound_level
+    microphone:
+      microphone: a1s_adc
+      channels: [0, 1]
+    passive: false
+    measurement_duration: 100ms
+    peak:
+      id: line_peak
+      internal: true
+      filters:
+        # Digital silence measures -inf dB
+        - clamp:
+            min_value: -96
+            ignore_out_of_range: false
+
+  # The loudest 100 ms measurement in each second, for choosing a threshold
+  - platform: copy
+    source_id: line_peak
+    name: Audio Peak Level
+    icon: mdi:volume-high
+    unit_of_measurement: dBFS
     accuracy_decimals: 1
     entity_category: diagnostic
-    lambda: |-
-      int16_t peak = id(sendspin_source)->get_last_peak();
-      if (peak <= 0) return -96.0f;
-      return 20.0f * log10f(static_cast<float>(peak) / 32767.0f);
-    update_interval: 1s
+    filters:
+      - max:
+          window_size: 10
+          send_every: 10
 
 text_sensor:
   - platform: template
-    name: "Pairing Token"
+    name: Pairing Token
     id: sendspin_pairing_token
-    icon: "mdi:key-variant"
+    icon: mdi:key-variant
     entity_category: diagnostic
+    # The token is stable: publish it once, and nothing while it's unchanged
     lambda: |-
       auto token = id(sendspin_hub)->get_pairing_token();
-      if (!token.empty() && id(sendspin_pairing_token).state != token) {
-        return token;
+      if (token.has_value() && id(sendspin_pairing_token).state != *token) {
+        return *token;
       }
       return {};
     update_interval: 10s

@@ -2,20 +2,18 @@
 
 ## Transport encryption
 
-Sendspin traffic between the board and the server, both control messages and audio, is encrypted with the `Noise_KKpsk2` protocol. The component builds the encrypted sendspin-cpp library from `raine-works/sendspin-cpp`, pinned to a specific commit in `components/sendspin/__init__.py`.
+Sendspin traffic between the board and the server, both control messages and audio, is encrypted with the `Noise_KKpsk2` protocol by ESPHome's `sendspin` component and the `sendspin-cpp` library it pins.
 
-The repository's README describes the primitives as Curve25519 key exchange, ChaCha20-Poly1305 and SHA-256.
+## Identity and pairing
 
-## Identity and trust
+The device generates its identity on first boot and keeps it, with the records of the servers it has paired with, in ESPHome's preferences in flash. Because they're stored, the client ID and the pairings survive reboots and firmware updates. Erasing the flash, or a factory reset, gives the device a new identity, and every server has to pair again.
 
-The device keeps its identity and the trust records for servers in the ESP32's non-volatile storage (NVS, namespace `sendspin`). The hub reads, writes and erases those records through the library. Because they are stored, the device's client ID and its pairing survive reboots.
+The `Pairing Token` entity shows the pairing token (`SP:0...`). You give it to the server once. See [Using it with Music Assistant](music-assistant.md#pair-the-device).
 
-The device shows its pairing token (`SP:0...`) in the log at boot, in the hub’s configuration dump, and in the `Pairing Token` entity. You give it to the server once. See [Using it with Music Assistant](music-assistant.md#pair-the-device).
+## Unpaired access
 
-The hub logs the connection's trust level as either `USER (Paired)` or `NONE (Unpaired/Sentinel)`.
+ESPHome's component allows unpaired access by default, so a server on your network can use the device before you've paired it. After pairing, you can turn that off with `unpaired_access: false` under `sendspin:`, or add a `sendspin` switch of type `unpaired_access` to control it from Home Assistant. See ESPHome's Sendspin documentation.
 
-## Don't enable ESPHome API encryption
+## ESPHome API encryption
 
-Leave `api:` without an `encryption:` key, and don't turn on OTA encryption. According to the README, ESPHome's native API encryption builds Noise with only the `Noise_NNpsk0` protocol, which breaks Sendspin's `Noise_KKpsk2` handshake with `error 0x4503: 17667`. Sendspin encrypts its own traffic, so nothing is left unprotected on the Sendspin connection.
-
-This does mean the ESPHome native API connection itself is not encrypted with this configuration.
+Up to v2, ESPHome's API encryption built its Noise library with only the protocol the API uses, which broke Sendspin's handshake, so the example had to leave the API unencrypted. ESPHome's built-in `sendspin` component shares one Noise library with the API, which should remove that conflict. The example still leaves `api:` without a key; adding one hasn't been tested on the device yet.

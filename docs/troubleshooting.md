@@ -16,28 +16,22 @@ The `ADC Input` select is set to `LINE2` (the 3.5 mm jack) on every boot. Changi
 
 ## Drops or stutter
 
-The log line `Streaming: ... | N drops` counts audio blocks that the source role refused. If the number grows:
-
-- If you switched to `codec: opus`, go back to `pcm`. The example notes that Opus encoding took 35 to 58 ms per 40 ms chunk, slower than real time.
-- Check Wi-Fi signal and use 2.4 GHz. The example already disables Wi-Fi power saving.
-- Keep `capture_buffer` at the default of the example, `2000ms`, and `chunk_duration` at `40ms`.
-
-A rising `re-anchors` count means samples were lost on the capture side.
+- Check the Wi-Fi signal and use 2.4 GHz. The example already disables Wi-Fi power saving.
+- Raise the logger's level for the `sendspin` tags to see what the library reports while streaming.
 
 ## Pairing
 
-- The `Pairing Token` entity only publishes when the token changes, so it can appear to do nothing after the first value. The token is also in the log at boot.
-- A warning `Pairing failed with server: ... (reason: N)` means the server aborted pairing. Pair again with the token.
-- The connection trust level `NONE (Unpaired/Sentinel)` means the device isn't paired with the server.
+- The `Pairing Token` entity only publishes when the token changes, so it shows one value and then stays quiet.
+- After updating from v2 the device has a new identity: pair it again. See [Installation](installation.md#updating-from-v2).
 
-## The build fails or Noise errors appear
+## The build fails
 
-If you see `error 0x4503: 17667`, you have turned on ESPHome API or OTA encryption. Remove the `encryption:` key. See [Encryption](encryption.md#dont-enable-esphome-api-encryption).
-
-After updating the component, run **Clean Build Files** (or `esphome clean`) before building.
+- `min_version` errors: update ESPHome to 2026.11.0 or newer.
+- `Platform not found` or a `sendspin` key that isn't recognised: remove the old `external_components` entry for this repository, which shadows ESPHome's built-in `sendspin`.
+- After updating, run **Clean Build Files** (or `esphome clean`) before building.
 
 ## Autostart never fires
 
-- Check `line_sense: true` is set.
-- Watch `Audio Peak Level` while the source plays. If it stays under the threshold (default -42 dBFS), lower `signal_threshold`.
+- Watch `Audio Peak Level` while the source plays. If it stays under the threshold (default -42 dBFS), lower the number in the `Audio Signal` lambda.
+- Check `Audio Signal` turns on while the source plays.
 - Check that an **Autostart Target Player** is set in Music Assistant. See [Using it with Music Assistant](music-assistant.md#autostart-and-autostop).
