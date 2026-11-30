@@ -168,3 +168,18 @@ text_sensor:
       }
       return {};
     update_interval: 10s
+
+  # The device's Sendspin client ID, derived from its identity key: Music Assistant plays this source as
+  # sendspin_source://audio_source/<client ID>, so a dashboard can follow it when the identity changes
+  - platform: template
+    name: Sendspin Client ID
+    id: sendspin_client_id
+    icon: mdi:identifier
+    entity_category: diagnostic
+    lambda: |-
+      std::string client_id = id(sendspin_hub)->get_client_id().str();
+      if (!client_id.empty() && id(sendspin_client_id).state != client_id) {
+        return client_id;
+      }
+      return {};
+    update_interval: 10s

@@ -10,6 +10,7 @@ The example configuration defines these entities, plus the `ADC Input` select fr
 | Audio Signal | Binary sensor (`sound`) | Whether a line-in signal is present: on after 200 ms at or above the threshold, off after 20 s below it. Each change is reported to the server |
 | Audio Peak Level | Sensor, dBFS, diagnostic | The loudest 100 ms peak in each second. Silence reads -96.0 |
 | Pairing Token | Text sensor, diagnostic | The `SP:0...` pairing token, checked every 10 seconds and published only when it changes |
+| Sendspin Client ID | Text sensor, diagnostic | The device's Sendspin client ID, derived from its identity key. Music Assistant plays this source as `sendspin_source://audio_source/<client ID>`. Checked every 10 seconds and published only when it changes |
 
 ## Logs
 
