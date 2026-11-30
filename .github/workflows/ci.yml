@@ -1,0 +1,51 @@
+# Validates and compiles a1s-sendspin-source.yaml with a pinned ESPHome on every pull request and push to master.
+#
+# ESPHome and its Python dependencies are locked with hashes in .github/ci/requirements.txt. To move to a newer ESPHome,
+# change .github/ci/requirements.in and regenerate the lock, in a change of its own:
+#   uv pip compile --python-version 3.13 --python-platform x86_64-unknown-linux-gnu --generate-hashes --no-header \
+#     -o .github/ci/requirements.txt .github/ci/requirements.in
+# The build uses placeholder Wi-Fi credentials and no repository secrets.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ESPHome config and compile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13.18"
+
+      - name: Install ESPHome
+        run: python -m pip install --require-hashes --no-deps -r .github/ci/requirements.txt
+
+      # ESPHome downloads ESP-IDF, its toolchain and the IDF components on the first build; reuse them across runs.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/esphome
+          key: esphome-${{ runner.os }}-${{ hashFiles('.github/ci/requirements.txt') }}
+
+      - name: Write placeholder secrets
+        run: |
+          printf 'wifi_ssid: "ci-placeholder"\nwifi_password: "ci-placeholder"\n' > secrets.yaml
+
+      - name: Validate the configuration
+        run: esphome config a1s-sendspin-source.yaml
+
+      - name: Compile the firmware
+        run: esphome compile a1s-sendspin-source.yaml
