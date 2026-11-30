@@ -1,6 +1,6 @@
 # ESP32-A1S Encrypted Sendspin Audio Source
 
-[![ESPHome Version](https://img.shields.io/badge/ESPHome-2026.8%2B-blue.svg)](https://esphome.io/)
+[![ESPHome Version](https://img.shields.io/badge/ESPHome-2026.11%2B-blue.svg)](https://esphome.io/)
 [![Framework](https://img.shields.io/badge/Framework-ESP--IDF-red.svg)](https://docs.espressif.com/projects/esp-idf/)
 [![Security](https://img.shields.io/badge/Security-Noise_KKpsk2_Encrypted-green.svg)](https://noiseprotocol.org/)
 [![Server](https://img.shields.io/badge/Compatible-Music_Assistant-orange.svg)](https://music-assistant.io/)

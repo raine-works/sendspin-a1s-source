@@ -2,7 +2,7 @@
 
 ## Before you start
 
-- ESPHome 2026.8.0 or newer (the configuration sets `min_version: 2026.8.0`).
+- ESPHome 2026.11.0 or newer (the configuration sets `min_version: 2026.11.0`).
 - Wi-Fi credentials in your ESPHome `secrets.yaml`:
 
   ```yaml

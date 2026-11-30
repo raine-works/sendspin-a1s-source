@@ -13,7 +13,7 @@
 esphome:
   name: a1s-sendspin-source
   friendly_name: A1S Sendspin Source
-  min_version: 2026.8.0
+  min_version: 2026.11.0
   on_boot:
     priority: -100
     then:

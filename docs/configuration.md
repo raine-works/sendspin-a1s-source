@@ -81,7 +81,7 @@ The value is converted to an amplitude and limited to 1 to 32767. The default `-
 
 | Block | What it does |
 | :--- | :--- |
-| `esphome` | Name, friendly name, `min_version: 2026.8.0`, and the boot step that selects `LINE2` and writes the codec registers. See [ES8388 registers](reference/registers.md). |
+| `esphome` | Name, friendly name, `min_version: 2026.11.0`, and the boot step that selects `LINE2` and writes the codec registers. See [ES8388 registers](reference/registers.md). |
 | `esp32` | `esp-wrover-kit`, ESP-IDF, minimum chip revision 3.1, 240 MHz and `-O2` compiler optimisation. |
 | `psram` | `speed: 80MHz`. |
 | `logger`, `api`, `ota`, `captive_portal` | Defaults. `api` has no encryption key; see [Encryption](encryption.md). |
