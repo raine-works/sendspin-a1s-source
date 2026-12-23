@@ -27,15 +27,16 @@ and apply the rules for every language and tool it uses.
 
 - `master` is protected on GitHub by rulesets kept in `raine-works/agents` (`rulesets/`, applied by
   `scripts/apply-rulesets.sh`): changes go in only through a pull request with an approval of its last push, every
-  review thread resolved, and the review and the repository's own checks passing.
+  review thread resolved, and the review and the repository's own checks passing. A repository without them (it isn't
+  in `repos.json` there) says so in its `AGENTS.md`, and its changes still go in that way.
 - The owner can bypass the rulesets to merge a pull request, never to push.
 
 ## Pull requests and code review
 
 Every change reaches `master` through a pull request. A pull request isn't done when it's opened.
 
-1. Open it ready for review, never as a draft (the code review skips drafts), with a description of what changed,
-   why, and how it was tested (the real results).
+1. Open it ready for review, never as a draft (the code review skips drafts, and forks), with a description of what
+   changed, why, and how it was tested (the real results).
 2. **Wait for every check and the code review to finish** (`gh pr checks <number> --watch`): the repository's CI and
    Claude's code review. Don't report the pull request ready, and don't stop, while any is running. If none start,
    find out why (a merge conflict stops them).
@@ -67,13 +68,18 @@ caller's inputs (`with:`); anything else changes in `raine-works/agents`, for ev
 in a repository, check the callers are there. If one is missing, or the repository has its own copy of one of these
 workflows, tell the person and offer to add the caller in its own pull request; don't fold it into an unrelated change.
 
+`raine-works/agents` is the one exception: the rules and workflows come from it, so it carries no copy of this file and
+runs no Base rules check, Docs sync or Rules audit, and it calls its own Code review from `master` rather than a commit.
+
 - **Base rules check** (`check-base.yml`): fails when `AGENTS.md` doesn't import `.raineworks/base.md`, `CLAUDE.md`
   isn't a symlink to it, a caller is missing, or `.raineworks/base.md` isn't the current `base.md` from
   `raine-works/agents`. On `master` it opens a pull request with the current copy (and stays failed until it's
-  merged), and another moving the callers' pins when the shared workflows change. Merge them; never edit the copy or
-  the pins by hand.
-- **Claude code review** (`code-review.yml`): on every pull request, Claude reviews the diff against this file and the
-  repository's `AGENTS.md`, posts its findings, and approves once none is left open. Handle them as in the steps above.
+  merged), and another moving the callers' pins when the shared workflows change. They auto-merge once approved and
+  green; where the repository doesn't allow auto-merge, a person merges them. Never edit the copy or the pins by hand.
+- **Claude code review** (`code-review.yml`): on every pull request that isn't a draft, from a fork, or a bot's (the
+  automation's own are reviewed; Dependabot's aren't, so a person reviews those), Claude reviews the diff against this
+  file and the repository's `AGENTS.md`, posts its findings, and approves once none is left open. Handle them as in the
+  steps above.
 - **Docs sync** (`docs-sync.yml`): after `master`'s CI passes (or its Base rules check, where there's no CI), Claude checks
   whether what's new on `master` made any of the repository's docs wrong (see [Documentation](#documentation)) and,
   if so, opens or updates one pull request fixing them. It never pushes to `master`. It backs up the rule to update
@@ -106,10 +112,11 @@ Document as you go, in the same change as the code:
   language's standard form (TSDoc / JSDoc, Python docstrings, Go doc comments, rustdoc): what it's for, its inputs and
   results, what it throws or returns on failure, and anything a caller couldn't guess. Comments say *why*, not what
   the next line does.
-- **In `docs/`.** Every repository has a `docs/` folder for what doesn't belong next to a single file: installing and
-  using it, how the parts fit, design decisions and their reasons, development (setting up, running, testing,
-  releasing). `docs/README.md` is its index, a table of its pages (raineworks.com shows each project's docs from it).
-  The root `README.md` orients (what it is, how to start, a link to the docs).
+- **In `docs/`.** Every repository but `raine-works/agents` (whose README is its documentation) has a `docs/` folder for
+  what doesn't belong next to a single file: installing and using it, how the parts fit, design decisions and their
+  reasons, development (setting up, running, testing, releasing). `docs/README.md` is its index, a table of its pages
+  (raineworks.com shows each project's docs from it). The root `README.md` orients (what it is, how to start, a link to
+  the docs).
 - **Keep them true.** A change that alters behaviour described in a doc updates that doc in the same pull request. If
   a doc disagrees with the code, trust the code and fix the doc.
 - `AGENTS.md` holds rules, briefly; the reasoning and how-tos live in `docs/`, and `AGENTS.md` links to them.
