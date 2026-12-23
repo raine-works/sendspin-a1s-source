@@ -34,4 +34,4 @@ The `ADC Input` select is set to `LINE2` (the 3.5 mm jack) on every boot. Changi
 
 - Watch `Audio Peak Level` while the source plays. If it stays under the threshold (default -42 dBFS), lower the number in the `Audio Signal` lambda.
 - Check `Audio Signal` turns on while the source plays.
-- Check that an **Autostart Target Player** is set in Music Assistant. See [Using it with Music Assistant](music-assistant.md#autostart-and-autostop).
+- Check that **Automatically play line-in on** is set for the device in Music Assistant. See [Using it with Music Assistant](music-assistant.md#autostart-and-autostop).

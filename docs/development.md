@@ -36,11 +36,11 @@ The repository's `AGENTS.md` sets these, and they apply to anyone changing the c
 
 ## Releases
 
-Every push to `master` runs the Release workflow. It reads the Conventional Commits since the last `vX.Y.Z` tag and publishes a tagged GitHub release.
+Every push to `master` runs the Release workflow. It reads the Conventional Commits since the last `vX.Y.Z` tag and publishes a tagged GitHub release when one of them calls for it.
 
 | Commits since the last tag | Bump |
 | :--- | :--- |
-| `feat!:` or `fix!:`, or a line starting `BREAKING CHANGE:` in the body | major |
+| any type with `!` (`feat!:`, `fix(config)!:`), or a line starting `BREAKING CHANGE:` or `BREAKING-CHANGE:` in the body | major |
 | `feat:` | minor |
 | `fix:` or `perf:` | patch |
 | only `docs:`, `chore:`, `refactor:`, `ci:`, `test:`, `style:` | no release |
