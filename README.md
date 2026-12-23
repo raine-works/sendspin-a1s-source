@@ -29,7 +29,7 @@ Full guides are in the [documentation](docs/README.md): hardware, installation, 
 1. Use ESPHome 2026.11.0 or newer, and put your Wi-Fi credentials in `secrets.yaml` (`wifi_ssid`, `wifi_password`).
 2. Copy [`a1s-sendspin-source.yaml`](a1s-sendspin-source.yaml) into your ESPHome directory, then compile and flash it.
 3. Check the boot log's I²C scan finds `0x10` (the ES8388).
-4. Copy the `Pairing Token` entity's value, and pair **A1S Sendspin Source** with it in Music Assistant under **Settings → Players / Sources**.
+4. Copy the `Pairing Token` entity's value, and pair **A1S Sendspin Source** with it in Music Assistant (2.11 or newer) under **Settings → Players**.
 
 Step by step: [Installation](docs/installation.md) and [Using it with Music Assistant](docs/music-assistant.md). Updating from v2 means editing your YAML and pairing again; see [Updating from v2](docs/installation.md#updating-from-v2).
 
@@ -48,7 +48,7 @@ Boards whose scan reports `0x1A` have the AC101 codec and aren't supported. The 
 
 ## Releases
 
-Every push to `master` runs the [Release workflow](.github/workflows/release.yml), which reads the [Conventional Commits](https://www.conventionalcommits.org/) since the last `vX.Y.Z` tag and publishes a GitHub release. See [Development](docs/development.md#releases).
+Every push to `master` runs the [Release workflow](.github/workflows/release.yml), which reads the [Conventional Commits](https://www.conventionalcommits.org/) since the last `vX.Y.Z` tag and publishes a GitHub release when one of them calls for it. See [Development](docs/development.md#releases).
 
 ## License and credits
 
