@@ -19,5 +19,5 @@ permissions:
 jobs:
   base-rules:
     name: Base rules
-    uses: raine-works/agents/.github/workflows/check-base.yml@badd021c7a24f73f3b119255d3028abfd3863e2d # raine-works/agents master
+    uses: raine-works/agents/.github/workflows/check-base.yml@6294155c731d1fe27ad1f7f163fa350b1ddd6aa2 # raine-works/agents master
     secrets: inherit
