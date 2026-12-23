@@ -19,7 +19,7 @@ permissions:
 jobs:
   code-review:
     name: Code review
-    uses: raine-works/agents/.github/workflows/code-review.yml@badd021c7a24f73f3b119255d3028abfd3863e2d # raine-works/agents master
+    uses: raine-works/agents/.github/workflows/code-review.yml@6294155c731d1fe27ad1f7f163fa350b1ddd6aa2 # raine-works/agents master
     secrets: inherit
     with:
       focus: |
