@@ -163,8 +163,13 @@ text_sensor:
     # The token is stable: publish it once, and nothing while it's unchanged
     lambda: |-
       auto token = id(sendspin_hub)->get_pairing_token();
-      if (token.has_value() && id(sendspin_pairing_token).state != *token) {
-        return *token;
+      if (!token.has_value()) {
+        return {};
+      }
+      // A string up to ESPHome 2026.11, an array of characters with no NUL from 2026.12: copied by length, both work
+      std::string text(token->data(), token->size());
+      if (id(sendspin_pairing_token).state != text) {
+        return text;
       }
       return {};
     update_interval: 10s
