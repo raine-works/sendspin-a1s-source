@@ -5,10 +5,9 @@
 name: Docs sync
 
 on:
-  # This repository has no CI, so it follows the Base rules check, which runs on every push to master (Claude's action
-  # doesn't take push events).
+  # After CI on master (Claude's action doesn't take push events).
   workflow_run:
-    workflows: [Base rules]
+    workflows: [CI]
     types: [completed]
     branches: [master]
   workflow_dispatch:
