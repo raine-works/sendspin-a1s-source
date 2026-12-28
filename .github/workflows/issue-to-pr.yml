@@ -12,9 +12,9 @@ on:
   # An @claude comment on an issue
   issue_comment:
     types: [created]
-  # Its follow-up: after the review, on Claude's pull requests.
+  # Its follow-up: after CI or the review, on Claude's pull requests.
   workflow_run:
-    workflows: [Code review]
+    workflows: [CI, Code review]
     types: [completed]
 
 permissions:
@@ -29,8 +29,8 @@ jobs:
     name: Issue to PR
     uses: raine-works/agents/.github/workflows/issue-to-pr.yml@6294155c731d1fe27ad1f7f163fa350b1ddd6aa2 # raine-works/agents master
     secrets: inherit
-    # No checks run here (the firmware builds in ESPHome, not CI), so Claude gets no commands beyond reading and
-    # editing; the review is its check.
+    # Claude gets no commands beyond reading and editing: CI validates and compiles the configuration on every pull
+    # request (ci.yml), and that and the review are its checks.
     with:
       allowed-commands: >-
         Bash(ls)
