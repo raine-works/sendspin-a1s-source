@@ -27,7 +27,7 @@ permissions:
 jobs:
   issue-to-pr:
     name: Issue to PR
-    uses: raine-works/agents/.github/workflows/issue-to-pr.yml@6294155c731d1fe27ad1f7f163fa350b1ddd6aa2 # raine-works/agents master
+    uses: raine-works/agents/.github/workflows/issue-to-pr.yml@fefbd388389aeede8ef1cd43f1fd2c04d605d2cd # raine-works/agents master
     secrets: inherit
     # Claude gets no commands beyond reading and editing: CI validates and compiles the configuration on every pull
     # request (ci.yml), and that and the review are its checks.
