@@ -147,6 +147,8 @@ sensor:
     name: Audio Peak Level
     icon: mdi:volume-high
     unit_of_measurement: dBFS
+    # None: it would copy sound_pressure, which Home Assistant allows only in dB and dBA
+    device_class: ""
     accuracy_decimals: 1
     entity_category: diagnostic
     filters:
