@@ -11,7 +11,6 @@ The example configuration defines these entities, plus the `ADC Input` select fr
 | Audio Peak Level | Sensor, dBFS, diagnostic | The loudest 100 ms peak in each second. Silence reads -96.0 |
 | Pairing Token | Text sensor, diagnostic | The `SP:0...` pairing token, checked every 10 seconds and published only when it changes |
 | Sendspin Client ID | Text sensor, diagnostic | The device's Sendspin client ID, derived from its identity key. Music Assistant plays this source as `sendspin://audio_source/<client ID>`. Checked every 10 seconds and published only when it changes |
-
 | WiFi Signal | Sensor, dBm, diagnostic | The Wi-Fi signal strength, measured every 60 seconds |
 | WiFi BSSID | Text sensor, diagnostic | The access point the device is connected to. A change means it roamed |
 | Uptime | Sensor, seconds, diagnostic | Time since boot, published every 60 seconds. It starts again from zero after a reboot |
