@@ -16,7 +16,8 @@ The `ADC Input` select is set to `LINE2` (the 3.5 mm jack) on every boot. Changi
 
 ## Drops or stutter
 
-- Check the Wi-Fi signal and use 2.4 GHz. The example already disables Wi-Fi power saving.
+- Check the `WiFi Signal` entity and use 2.4 GHz. The example already disables Wi-Fi power saving.
+- Match the time of a drop against the diagnostics: a `Wi-Fi disconnected` warning in the log is a lost link, a new `WiFi BSSID` is a roam to another access point, and an `Uptime` that starts again from zero is a reboot. If none of them changed, the link stalled without dropping: look at channel congestion and the access point.
 - Raise the logger's level for the `sendspin` tags to see what the library reports while streaming.
 
 ## Pairing
