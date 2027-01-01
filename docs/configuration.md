@@ -55,9 +55,9 @@ To stream only when Music Assistant asks and never report a signal, remove the `
 | `esp32` | `esp-wrover-kit`, ESP-IDF, minimum chip revision 3.1, 240 MHz and `-O2` compiler optimisation. |
 | `psram` | `speed: 80MHz`. |
 | `logger`, `api`, `ota`, `captive_portal` | Defaults. See [Encryption](encryption.md) about the API. |
-| `wifi` | Credentials from secrets, `power_save_mode: none`, `fast_connect: true` and a fallback `ap`. |
+| `wifi` | Credentials from secrets, `power_save_mode: none`, `fast_connect: true`, a fallback `ap`, and a log line on every connect and disconnect. |
 | `i2c` | `GPIO33` and `GPIO32`, with a scan at boot. |
 | `audio_dac` and `select` | The ES8388 driver and the `ADC Input` select. |
 | `i2s_audio` | The I²S bus: LRCLK `GPIO25`, BCLK `GPIO27`, MCLK `GPIO0`. |
 | `microphone` | The external ADC on `GPIO35`: not PDM, 24000 Hz, 16 bit, stereo. |
-| `binary_sensor`, `sensor`, `text_sensor` | Line sensing and the `Audio Signal`, `Audio Peak Level`, `Pairing Token` and `Sendspin Client ID` entities. See [Entities and logs](reference/entities.md). |
+| `binary_sensor`, `sensor`, `text_sensor` | Line sensing, the `Audio Signal`, `Audio Peak Level`, `Pairing Token` and `Sendspin Client ID` entities, and the link diagnostics (`WiFi Signal`, `WiFi BSSID`, `Uptime`). See [Entities and logs](reference/entities.md). |
